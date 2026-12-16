@@ -58,18 +58,6 @@ const manilaDateLine = new Intl.DateTimeFormat("en-PH", {
   year: "numeric",
 })
 
-function manilaToday(now: Date) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Manila",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(now)
-  const value = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find((part) => part.type === type)?.value)
-  return new Date(value("year"), value("month") - 1, value("day"))
-}
-
 function useManilaNow() {
   const [now, setNow] = useState(() => new Date())
 
