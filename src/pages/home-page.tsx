@@ -3,7 +3,6 @@ import { Link } from "react-router"
 import { ArrowRight, Banknote, Clock, CloudSun, Coins, Languages, Plug, Siren } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CountryFlag, currencyCountry } from "@/components/country-flag"
 import {
@@ -89,7 +88,6 @@ export function HomePage() {
   const spots = featuredPlaces()
   const now = useManilaNow()
   const today = manilaToday(now)
-  const [month, setMonth] = useState(today)
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,15 +113,6 @@ export function HomePage() {
             <p className="text-4xl font-semibold tracking-tight tabular-nums">{manilaTime.format(now)}</p>
             <p className="mt-1 text-sm text-muted-foreground">{manilaDateLine.format(now)}</p>
           </div>
-          <Calendar
-            mode="single"
-            selected={today}
-            today={today}
-            month={month}
-            onMonthChange={setMonth}
-            onSelect={() => undefined}
-            className="mx-auto p-0 md:mx-0"
-          />
         </CardContent>
       </Card>
 
