@@ -87,7 +87,6 @@ export function HomePage() {
   const languages = readLanguages()
   const spots = featuredPlaces()
   const now = useManilaNow()
-  const today = manilaToday(now)
 
   return (
     <div className="flex flex-col gap-6">
