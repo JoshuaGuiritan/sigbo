@@ -2,6 +2,8 @@ import { Suspense, useEffect } from "react"
 import { NavLink, Outlet, useLocation, useParams } from "react-router"
 import { BookOpen, Coins, House, Languages, MapPinned } from "lucide-react"
 import { cn } from "cn"
+import { SugboLogo } from "@/components/sugbo-logo"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getPlace } from "@/data/places"
 
@@ -37,14 +39,14 @@ export function AppShell() {
   return (
     <div className="min-h-svh bg-background">
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-3 px-4">
-          <NavLink to="/" className="flex min-h-11 items-center gap-2" end>
-            <span className="grid size-8 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
-              S
-            </span>
-            <span className="text-lg font-semibold tracking-tight">Sugbo</span>
-          </NavLink>
-          <p className="min-w-0 truncate text-sm text-muted-foreground">{label}</p>
+        <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-3 px-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <NavLink to="/" className="flex min-h-11 shrink-0 items-center" end aria-label="Sugbo home">
+              <SugboLogo />
+            </NavLink>
+            <p className="hidden min-w-0 truncate text-sm text-muted-foreground sm:block">{label}</p>
+          </div>
+          <ThemeToggle />
         </div>
         <nav className="mx-auto hidden max-w-[1120px] gap-1 px-4 pb-3 md:flex" aria-label="Primary">
           {nav.map((item) => (
@@ -55,7 +57,7 @@ export function AppShell() {
               className={({ isActive }) =>
                 cn(
                   "inline-flex h-11 min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground",
-                  isActive && "bg-primary text-primary-foreground",
+                  isActive && "bg-muted text-foreground",
                 )
               }
             >
@@ -93,13 +95,8 @@ export function AppShell() {
                   )
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    <span className={cn("h-1 w-5 rounded-full", isActive ? "bg-sun" : "bg-transparent")} />
-                    <Icon className="size-5" />
-                    {item.label}
-                  </>
-                )}
+                <Icon className="size-5" />
+                {item.label}
               </NavLink>
             )
           })}

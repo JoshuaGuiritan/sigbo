@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { ArrowLeftRight } from "lucide-react"
+import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
+import { CountryFlag, currencyCountry } from "@/components/country-flag"
 import { currencies, currencyName } from "@/data/currencies"
 import { formatMoney, formatWhen, useRate } from "@/lib/rates"
 import { clampPeople, readConvert, writeConvert, type ConvertPrefs } from "@/lib/storage"
@@ -106,8 +108,11 @@ export function ConvertPage() {
             ))}
             <Button
               type="button"
-              variant={prefs.perPerson ? "default" : "outline"}
-              className={prefs.perPerson ? "h-11 min-h-11 bg-sun text-sun-foreground hover:bg-sun/90" : "h-11 min-h-11"}
+              variant="outline"
+              className={cn(
+                "h-11 min-h-11",
+                prefs.perPerson && "border-primary text-primary hover:bg-accent hover:text-primary",
+              )}
               aria-pressed={prefs.perPerson}
               onClick={() => update({ perPerson: !prefs.perPerson })}
             >
@@ -151,7 +156,7 @@ export function ConvertPage() {
               </p>
               <p className="mt-1 text-4xl font-semibold tracking-tight">{formatMoney(converted, prefs.to)}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Badge variant={quote.quote.stale ? "secondary" : "outline"} className={quote.quote.stale ? "bg-sun text-sun-foreground" : undefined}>
+                <Badge variant={quote.quote.stale ? "secondary" : "outline"}>
                   {quote.quote.stale ? "Last saved rate" : `Rate from ${quote.quote.date}`}
                 </Badge>
                 <Dialog>
@@ -240,7 +245,7 @@ export function ConvertPage() {
                   <p className="mt-1 text-2xl font-semibold">{formatMoney(perPersonForeign, foreign)}</p>
                 ) : null}
                 {splitQuote.quote?.stale ? (
-                  <Badge className="mt-2 bg-sun text-sun-foreground">Last saved rate</Badge>
+                  <Badge className="mt-2" variant="secondary">Last saved rate</Badge>
                 ) : null}
               </div>
             </div>
@@ -270,7 +275,12 @@ function CurrencyField({
         <SelectContent>
           {currencies.map((currency) => (
             <SelectItem key={currency.code} value={currency.code}>
-              {currency.code} · {currency.name}
+              <span className="flex items-center gap-2">
+                <CountryFlag code={currencyCountry[currency.code] ?? ""} />
+                <span>
+                  {currency.code} · {currency.name}
+                </span>
+              </span>
             </SelectItem>
           ))}
         </SelectContent>

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { Copy, Volume2 } from "lucide-react"
 import { toast } from "sonner"
+import { cn } from "cn"
+import { CountryFlag, languageCountry } from "@/components/country-flag"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -25,11 +27,11 @@ import { translateText } from "@/lib/translate"
 
 const fieldClass = "h-11! min-h-11 w-full text-base md:text-base"
 
-const lines: { key: keyof Pick<Phrase, "en" | "fil" | "ceb" | "idn">; label: string; lang: string }[] = [
-  { key: "en", label: "English", lang: "en" },
-  { key: "fil", label: "Filipino", lang: "fil" },
-  { key: "ceb", label: "Cebuano", lang: "ceb" },
-  { key: "idn", label: "Bahasa Indonesia", lang: "id" },
+const lines: { key: keyof Pick<Phrase, "en" | "fil" | "ceb" | "idn">; label: string; lang: string; country: string }[] = [
+  { key: "en", label: "English", lang: "en", country: "GB" },
+  { key: "fil", label: "Filipino", lang: "fil", country: "PH" },
+  { key: "ceb", label: "Cebuano", lang: "ceb", country: "PH" },
+  { key: "idn", label: "Bahasa Indonesia", lang: "id", country: "ID" },
 ]
 
 function useVoices() {
@@ -140,11 +142,10 @@ export function TranslatePage() {
                 key={item}
                 type="button"
                 variant="outline"
-                className={
-                  item === category
-                    ? "h-11 min-h-11 shrink-0 bg-sun text-sun-foreground hover:bg-sun/90"
-                    : "h-11 min-h-11 shrink-0"
-                }
+                className={cn(
+                  "h-11 min-h-11 shrink-0",
+                  item === category && "border-primary text-primary hover:bg-accent hover:text-primary",
+                )}
                 onClick={() => {
                   setCategory(item)
                   setParams({ category: item }, { replace: true })
@@ -166,7 +167,10 @@ export function TranslatePage() {
                       return (
                         <div key={line.key} className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-xs font-medium text-muted-foreground">{line.label}</p>
+                            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                              <CountryFlag code={line.country} />
+                              {line.label}
+                            </p>
                             <p className="text-base leading-6">{value}</p>
                           </div>
                           <div className="flex shrink-0">
@@ -233,7 +237,12 @@ export function TranslatePage() {
               <SelectContent>
                 {languagePairs.map((pair) => (
                   <SelectItem key={`${pair.source}|${pair.target}`} value={`${pair.source}|${pair.target}`}>
-                    {pair.label}
+                    <span className="flex items-center gap-2">
+                      <CountryFlag code={languageCountry[pair.source] ?? ""} />
+                      <span aria-hidden="true">→</span>
+                      <CountryFlag code={languageCountry[pair.target] ?? ""} />
+                      <span>{pair.label}</span>
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>

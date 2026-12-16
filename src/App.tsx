@@ -1,4 +1,5 @@
 import { lazy } from "react"
+import { ThemeProvider } from "next-themes"
 import { BrowserRouter, Route, Routes } from "react-router"
 import { AppShell } from "@/components/layout/app-shell"
 import { Toaster } from "@/components/ui/sonner"
@@ -13,6 +14,7 @@ const NotFoundPage = lazy(() => import("@/pages/not-found-page").then((module) =
 
 export default function App() {
   return (
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="sugbo-theme">
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
@@ -25,7 +27,8 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-      <Toaster theme="light" position="top-center" />
+      <Toaster position="top-center" />
     </BrowserRouter>
+    </ThemeProvider>
   )
 }

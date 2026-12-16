@@ -1,38 +1,45 @@
+import { Landmark, MapPinned, Mountain, TreePalm, Trees, UtensilsCrossed } from "lucide-react"
 import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import type { Category, Place } from "@/data/places"
 
-const categoryClass: Record<Category, string> = {
-  Heritage: "bg-primary text-primary-foreground",
-  Viewpoint: "bg-sky/15 text-[#0b5f86]",
-  Nature: "bg-teal/15 text-[#02685c]",
-  "Food and city": "bg-sun text-sun-foreground",
-  "Day trip": "bg-secondary text-foreground",
-  Island: "bg-sky/15 text-[#0b5f86]",
+const categoryIcons = {
+  Heritage: Landmark,
+  Viewpoint: Mountain,
+  Nature: Trees,
+  "Food and city": UtensilsCrossed,
+  "Day trip": MapPinned,
+  Island: TreePalm,
+} as const
+
+export function CategoryIcon({ category, className }: { category: Category; className?: string }) {
+  const Icon = categoryIcons[category]
+  return <Icon className={className ?? "size-4"} />
 }
 
 export function CategoryBadge({ category }: { category: Category }) {
-  return (
-    <Badge className={categoryClass[category]} variant="secondary">
-      {category}
-    </Badge>
-  )
+  return <Badge variant="outline">{category}</Badge>
 }
 
 export function PlaceCard({ place }: { place: Place }) {
   return (
     <Link
       to={`/places/${place.slug}`}
-      className="flex min-h-11 flex-col gap-3 rounded-xl bg-card p-4 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted"
+      className="flex min-h-11 flex-col gap-3 rounded-xl bg-card p-4 text-left ring-1 ring-foreground/10 transition-colors hover:bg-muted/60"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-base font-semibold text-foreground">{place.name}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{place.area}</p>
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border bg-background text-primary">
+            <CategoryIcon category={place.category} />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-base font-medium text-foreground">{place.name}</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">{place.area}</p>
+          </div>
         </div>
-        <CategoryBadge category={place.category} />
       </div>
-      <p className="text-sm leading-6 text-foreground">{place.summary}</p>
+      <CategoryBadge category={place.category} />
+      <p className="text-sm leading-6 text-muted-foreground">{place.summary}</p>
     </Link>
   )
 }

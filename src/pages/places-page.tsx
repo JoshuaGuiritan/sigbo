@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -123,7 +124,10 @@ function CategoryButton({
     <Button
       type="button"
       variant="outline"
-      className={active ? "h-11 min-h-11 shrink-0 bg-sun text-sun-foreground hover:bg-sun/90" : "h-11 min-h-11 shrink-0"}
+      className={cn(
+        "h-11 min-h-11 shrink-0",
+        active && "border-primary text-primary hover:bg-accent hover:text-primary",
+      )}
       onClick={onClick}
     >
       {children}

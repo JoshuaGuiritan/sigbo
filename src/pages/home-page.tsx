@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react"
 import { Link } from "react-router"
-import { ArrowRight, Banknote, Plug, Siren } from "lucide-react"
+import { ArrowRight, Banknote, Clock, CloudSun, Coins, Languages, Plug, Siren } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Calendar } from "@/components/ui/calendar"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CountryFlag, currencyCountry } from "@/components/country-flag"
 import {
   Carousel,
   CarouselContent,
@@ -11,7 +14,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { Skeleton } from "@/components/ui/skeleton"
-import { CategoryBadge } from "@/components/places/place-card"
+import { PlaceCard } from "@/components/places/place-card"
+import { SugboLogo } from "@/components/sugbo-logo"
 import { featuredPlaces } from "@/data/places"
 import { currencyName } from "@/data/currencies"
 import { pairLabel } from "@/data/phrases"
@@ -39,21 +43,89 @@ const reminders = [
   },
 ]
 
+const manilaTime = new Intl.DateTimeFormat("en-PH", {
+  timeZone: "Asia/Manila",
+  hour: "numeric",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h12",
+})
+
+const manilaDateLine = new Intl.DateTimeFormat("en-PH", {
+  timeZone: "Asia/Manila",
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+})
+
+function manilaToday(now: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(now)
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value)
+  return new Date(value("year"), value("month") - 1, value("day"))
+}
+
+function useManilaNow() {
+  const [now, setNow] = useState(() => new Date())
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return now
+}
+
 export function HomePage() {
   const weather = useWeather()
   const convert = readConvert()
   const languages = readLanguages()
   const spots = featuredPlaces()
+  const now = useManilaNow()
+  const today = manilaToday(now)
+  const [month, setMonth] = useState(today)
 
   return (
     <div className="flex flex-col gap-6">
-      <section>
-        <span className="mb-3 block h-1 w-10 rounded-full bg-sun" />
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Sugbo</h1>
-        <p className="mt-2 max-w-xl text-base leading-7 text-muted-foreground">
+      <section className="flex flex-col gap-3">
+        <h1>
+          <SugboLogo size="hero" />
+        </h1>
+        <p className="max-w-xl text-sm leading-6 text-muted-foreground">
           A pocket guide to Cebu City for the friend who needs the peso price, the phrase, and the pin.
         </p>
       </section>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Clock className="size-4 text-primary" />
+            Philippine time
+          </CardTitle>
+          <CardDescription>Asia/Manila</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-[14rem_1fr] md:items-center">
+          <div>
+            <p className="text-4xl font-semibold tracking-tight tabular-nums">{manilaTime.format(now)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{manilaDateLine.format(now)}</p>
+          </div>
+          <Calendar
+            mode="single"
+            selected={today}
+            today={today}
+            month={month}
+            onMonthChange={setMonth}
+            onSelect={() => undefined}
+            className="mx-auto p-0 md:mx-0"
+          />
+        </CardContent>
+      </Card>
 
       <section aria-label="Cebu City weather">
         {weather.status === "loading" ? (
@@ -70,17 +142,20 @@ export function HomePage() {
           </Card>
         ) : null}
         {weather.report ? (
-          <Card className="border-t-4 border-t-sky">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CloudSun className="size-4 text-primary" />
+                Cebu City now
+              </CardTitle>
+              <CardDescription>{weather.report.condition}</CardDescription>
+            </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <div className="flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-sm text-muted-foreground">Cebu City now</p>
-                  <p className="text-4xl font-semibold tracking-tight">
-                    {Math.round(weather.report.temperature)}°
-                  </p>
-                  <p className="text-sm text-foreground">{weather.report.condition}</p>
-                </div>
-                <Badge variant="secondary">3-day outlook</Badge>
+                <p className="text-4xl font-semibold tracking-tight">
+                  {Math.round(weather.report.temperature)}°
+                </p>
+                <Badge variant="outline">3-day outlook</Badge>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {weather.report.days.map((day) => (
@@ -99,28 +174,44 @@ export function HomePage() {
       </section>
 
       <section className="grid gap-3 md:grid-cols-2">
-        <Link to="/convert" className="rounded-xl bg-primary p-4 text-primary-foreground">
-          <p className="text-sm text-primary-foreground/80">Convert money</p>
-          <p className="mt-2 text-xl font-semibold">
-            {convert.from} to {convert.to}
-          </p>
-          <p className="mt-1 text-sm text-primary-foreground/80">
-            {currencyName(convert.from)} to {currencyName(convert.to)}
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium">
-            Open converter <ArrowRight className="size-4" />
-          </span>
-        </Link>
-        <Link to="/translate" className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-          <p className="text-sm text-muted-foreground">Translate a phrase</p>
-          <p className="mt-2 text-xl font-semibold text-foreground">
-            {pairLabel(languages.source, languages.target)}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">Phrasebook first. Machine translation second.</p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-            Open translator <ArrowRight className="size-4" />
-          </span>
-        </Link>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Coins className="size-4 text-primary" />
+              Convert money
+            </CardTitle>
+            <CardDescription className="flex flex-wrap items-center gap-1.5">
+              <CountryFlag code={currencyCountry[convert.from] ?? ""} />
+              {currencyName(convert.from)}
+              <span>to</span>
+              <CountryFlag code={currencyCountry[convert.to] ?? ""} />
+              {currencyName(convert.to)}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" className="h-11 min-h-11">
+              <Link to="/convert">
+                Open converter <ArrowRight />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Languages className="size-4 text-primary" />
+              Translate a phrase
+            </CardTitle>
+            <CardDescription>{pairLabel(languages.source, languages.target)}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" className="h-11 min-h-11">
+              <Link to="/translate">
+                Open translator <ArrowRight />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
       </section>
 
       <section>
@@ -134,15 +225,7 @@ export function HomePage() {
           <CarouselContent>
             {spots.map((place) => (
               <CarouselItem key={place.slug} className="md:basis-1/2">
-                <article className="flex h-full flex-col rounded-xl border border-sun/80 bg-card p-4">
-                  <CategoryBadge category={place.category} />
-                  <h3 className="mt-3 text-lg font-semibold">{place.name}</h3>
-                  <p className="text-sm text-muted-foreground">{place.area}</p>
-                  <p className="mt-2 flex-1 text-sm leading-6">{place.summary}</p>
-                  <Button asChild className="mt-4 h-11 min-h-11 w-fit">
-                    <Link to={`/places/${place.slug}`}>Open place</Link>
-                  </Button>
-                </article>
+                <PlaceCard place={place} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -162,9 +245,9 @@ export function HomePage() {
               <li key={item.href}>
                 <Link
                   to={item.href}
-                  className="flex min-h-11 items-center gap-3 rounded-xl bg-muted px-3 py-3"
+                  className="flex min-h-11 items-center gap-3 rounded-xl bg-card px-3 py-3 ring-1 ring-foreground/10 hover:bg-muted/60"
                 >
-                  <Icon className="size-5 shrink-0 text-primary" />
+                  <Icon className="size-4 shrink-0 text-primary" />
                   <span>
                     <span className="block text-sm font-medium">{item.title}</span>
                     <span className="block text-sm text-muted-foreground">{item.body}</span>

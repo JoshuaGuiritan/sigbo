@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { FavoriteButton } from "@/components/places/favorite-button"
-import { CategoryBadge } from "@/components/places/place-card"
+import { CategoryBadge, CategoryIcon } from "@/components/places/place-card"
 import { getPlace } from "@/data/places"
 
 export function PlacePage() {
@@ -26,7 +26,12 @@ export function PlacePage() {
     <article className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <CategoryBadge category={place.category} />
+          <div className="flex items-center gap-2">
+            <span className="flex size-8 items-center justify-center rounded-md border text-primary">
+              <CategoryIcon category={place.category} />
+            </span>
+            <CategoryBadge category={place.category} />
+          </div>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight">{place.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{place.area}</p>
         </div>
